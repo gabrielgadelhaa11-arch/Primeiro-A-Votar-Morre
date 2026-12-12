@@ -3,7 +3,6 @@ using HarmonyLib;
 
 namespace PrimeiroAVotarMorre.Patches
 {
-    // Marca a sala como modded pro anticheat do servidor (padrao dos mods host only)
     internal static class ModdedPatch
     {
         internal static void Aplicar(Harmony harmony)
@@ -23,15 +22,26 @@ namespace PrimeiroAVotarMorre.Patches
             }
         }
 
+        private static bool ServidorOficial()
+        {
+            var sm = ServerManager.Instance;
+            if (sm == null || sm.CurrentRegion == null) return false;
+
+            string nome = sm.CurrentRegion.Name;
+            return nome == "North America" || nome == "Europe" || nome == "Asia";
+        }
+
         public static void VersionPostfix(ref int __result)
         {
             var client = AmongUsClient.Instance;
             if (client != null && client.NetworkMode != NetworkModes.OnlineGame) return;
+            if (!ServidorOficial()) return;
             if (__result % 50 < 25) __result += 25;
         }
 
         public static bool ModdedPrefix(ref bool __result)
         {
+            if (!ServidorOficial()) return true;
             __result = true;
             return false;
         }
